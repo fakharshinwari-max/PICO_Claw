@@ -13,7 +13,7 @@ from time import sleep
 
 from . import main
 from .config import base_path, recipe_path, session_path
-from .frontend_common import platform, render_template_with_defaults, system_info
+from .frontend_common import render_template_with_defaults, system_info, platform_info
 
 logger = logging.getLogger(__name__)
 

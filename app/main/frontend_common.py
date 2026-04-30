@@ -1,37 +1,58 @@
-import subprocess
+import platform as py_platform
 from flask import render_template
 
-from .session_parser import active_brew_sessions, active_ferm_sessions, active_iSpindel_sessions, active_tilt_sessions, active_still_sessions
+from .session_parser import (
+    active_brew_sessions,
+    active_ferm_sessions,
+    active_iSpindel_sessions,
+    active_tilt_sessions,
+    active_still_sessions,
+)
 
 
-def system_info():
+def get_system_info():
+    """Return safe system info cross-platform"""
     try:
-        system_info = subprocess.check_output("cat /etc/os-release || sw_vers || systeminfo | findstr /C:'OS'", shell=True)
-        system_info = system_info.decode("utf-8")
+        system = py_platform.system()
+
+        if system == "Windows":
+            return f"Windows {py_platform.version()}"
+
+        elif system == "Darwin":
+            return f"macOS {py_platform.mac_ver()[0]}"
+
+        elif system == "Linux":
+            try:
+                with open("/etc/os-release", "r") as f:
+                    return f.read()
+            except Exception:
+                return "Linux (unknown distro)"
+
+        else:
+            return system
+
     except Exception:
-        system_info = "Not Supported on this Device"
-
-    return system_info
+        return "Unknown System"
 
 
-# memorize system information
-system_info = system_info()
+# store once (cached)
+system_info = get_system_info()
 
 
-def platform():
-    system = system_info
-    if 'raspbian' in system:
-        return 'RaspberryPi'
-    elif 'Mac OS X' in system:
-        return 'MacOS'
-    elif 'Microsoft Windows' in system:
-        return 'Windows'
+def platform_name():
+    system = py_platform.system()
+
+    if system == "Windows":
+        return "Windows"
+    elif system == "Darwin":
+        return "MacOS"
+    elif system == "Linux":
+        return "RaspberryPi/Linux"
     else:
         return "unknown"
 
 
-# memorize platform information
-platform_info = platform()
+platform_info = platform_name()
 
 
 def render_template_with_defaults(template, **kwargs):
